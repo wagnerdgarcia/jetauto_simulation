@@ -1,0 +1,13 @@
+repositories:
+  laser_gazebo_resources:
+    type: git
+    url: https://github.com/LASER-Robotics/laser_gazebo_resources.git
+    version: dc0d250317d9b69bf25eab40b1f74656b2615579
+  laser_msgs:
+    type: git
+    url: https://github.com/LASER-Robotics/laser_msgs.git
+    version: a32af870a6291726af9c3613851d8b38384d5eea
+  laser_uav_simulation:
+    type: git
+    url: https://github.com/LASER-Robotics/laser_uav_simulation.git
+    version: c849b96ba0562af1650c1ede2b2463a124bbaa0e

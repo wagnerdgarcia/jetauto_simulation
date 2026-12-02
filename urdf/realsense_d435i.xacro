@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- Names and offsets match libRealsensePluginGazebo's sensor lookup and TF. -->
+  <xacro:macro name="d435_camera" params="name width height format y near far">
+    <camera name="jetauto/d435i_${name}">
+      <pose>0 ${y} 0 0 0 0</pose>
+      <horizontal_fov>1.211259</horizontal_fov>
+      <image><width>${width}</width><height>${height}</height><format>${format}</format></image>
+      <clip><near>${near}</near><far>${far}</far></clip>
+    </camera>
+  </xacro:macro>
+  <xacro:macro name="realsense_d435i" params="xyz rpy">
+    <xacro:property name="camera_xyz" value="${[float(v) for v in xyz.split()]}"/>
+    <xacro:property name="camera_rpy" value="${[float(v) for v in rpy.split()]}"/>
+    <link name="d435i_mount">
+      <inertial>
+        <mass value="0.072"/>
+        <inertia ixx="0.000049" ixy="0" ixz="0" iyy="0.000005" iyz="0" izz="0.000049"/>
+      </inertial>
+      <visual>
+        <origin rpy="${-pi/2} 0 ${-pi/2}"/>
+        <geometry><mesh filename="package://laser_uav_simulation/models/laser_uavs_description/meshes/sensors/realsense_body.stl" scale="0.001 0.001 0.001"/></geometry>
+        <material name="white"/>
+      </visual>
+      <visual>
+        <origin rpy="${-pi/2} 0 ${-pi/2}"/>
+        <geometry><mesh filename="package://laser_uav_simulation/models/laser_uavs_description/meshes/sensors/realsense_glass.stl" scale="0.001 0.001 0.001"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision><geometry><box size="0.025 0.09 0.025"/></geometry></collision>
+    </link>
+    <joint name="d435i_mount_joint" type="fixed">
+      <parent link="base_link"/><child link="d435i_mount"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+    <gazebo reference="d435i_mount_joint"><preserveFixedJoint>true</preserveFixedJoint></gazebo>
+    <gazebo reference="d435i_mount">
+      <sensor name="jetauto/d435i_color" type="camera">
+        <always_on>true</always_on><update_rate>30</update_rate><visualize>false</visualize>
+        <xacro:d435_camera name="color" width="640" height="360" format="RGB_INT8" y="-0.0115" near="0.1" far="100"/>
+      </sensor>
+      <sensor name="jetauto/d435i_infra_stereo" type="multicamera">
+        <always_on>true</always_on><update_rate>30</update_rate><visualize>false</visualize>
+        <xacro:d435_camera name="infra1" width="640" height="360" format="L_INT8" y="0.0175" near="0.1" far="50"/>
+        <xacro:d435_camera name="infra2" width="640" height="360" format="L_INT8" y="-0.0325" near="0.1" far="50"/>
+      </sensor>
+      <sensor name="jetauto/d435i_aligned_depth_to_color" type="depth">
+        <always_on>true</always_on><update_rate>30</update_rate><visualize>false</visualize>
+        <xacro:d435_camera name="aligned_depth_to_color" width="640" height="360" format="RGB_INT8" y="-0.0115" near="0.3" far="12"/>
+      </sensor>
+    </gazebo>
+    <!-- The upstream camera plugin owns its optical TFs; RSP owns only the mount. -->
+    <gazebo>
+      <plugin name="jetauto_d435i" filename="libRealsensePluginGazebo.so">
+        <ros><namespace>/jetauto</namespace></ros>
+        <namespace>jetauto</namespace><camera_name>d435i</camera_name><camera_suffix/>
+        <useRealistic>false</useRealistic>
+        <parentFrameName>jetauto/base_link</parentFrameName>
+        <x>${camera_xyz[0]}</x><y>${camera_xyz[1]}</y><z>${camera_xyz[2]}</z>
+        <roll>${camera_rpy[0]}</roll><pitch>${camera_rpy[1]}</pitch><yaw>${camera_rpy[2]}</yaw>
+      </plugin>
+    </gazebo>
+    <!-- D435i adds a separate IMU, as in the upstream x500 example. -->
+    <link name="d435i/imu">
+      <inertial>
+        <mass value="0.001"/>
+        <inertia ixx="0.0000001" ixy="0" ixz="0" iyy="0.0000001" iyz="0" izz="0.0000001"/>
+      </inertial>
+    </link>
+    <joint name="d435i_imu_joint" type="fixed">
+      <parent link="d435i_mount"/><child link="d435i/imu"/>
+      <origin rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+    <gazebo reference="d435i/imu">
+      <sensor name="jetauto/d435i_imu" type="imu">
+        <always_on>true</always_on><update_rate>200</update_rate>
+        <plugin name="jetauto_d435i_imu" filename="libImuPluginGazebo.so">
+          <ros><namespace>/jetauto</namespace><remapping>~/out:=d435i/imu/data</remapping></ros>
+          <robot_namespace>jetauto</robot_namespace><parent_frame_name>d435i</parent_frame_name>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+</robot>

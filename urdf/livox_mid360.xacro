@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- Sensor layout follows laser_uav_simulation's component_snippets.sdf.jinja. -->
+  <xacro:macro name="livox_ray">
+    <ray>
+      <scan>
+        <horizontal>
+          <samples>4</samples><resolution>1</resolution>
+          <min_angle>${-pi}</min_angle><max_angle>${pi}</max_angle>
+        </horizontal>
+        <vertical>
+          <samples>4</samples><resolution>1</resolution>
+          <min_angle>-0.122173</min_angle><max_angle>0.907571</max_angle>
+        </vertical>
+      </scan>
+      <range><min>0.1</min><max>40.0</max><resolution>0.01</resolution></range>
+      <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+    </ray>
+  </xacro:macro>
+  <xacro:macro name="livox_mid360" params="xyz rpy">
+    <xacro:property name="mount_xyz" value="${[float(v) for v in xyz.split()]}"/>
+    <xacro:property name="mount_rpy" value="${[float(v) for v in rpy.split()]}"/>
+    <link name="livox_mount">
+      <inertial>
+        <origin xyz="0 0 0.025"/>
+        <mass value="0.265"/>
+        <inertia ixx="0.00015" ixy="0" ixz="0" iyy="0.00015" iyz="0" izz="0.00019"/>
+      </inertial>
+      <visual>
+        <geometry><mesh filename="package://laser_uav_simulation/models/laser_uavs_description/meshes/sensors/livox_mid_360.stl"/></geometry>
+        <material name="gray"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.025"/>
+        <geometry><box size="0.065 0.065 0.06"/></geometry>
+      </collision>
+    </link>
+    <joint name="livox_mount_joint" type="fixed">
+      <parent link="base_link"/><child link="livox_mount"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+    <gazebo reference="livox_mount_joint"><preserveFixedJoint>true</preserveFixedJoint></gazebo>
+    <gazebo reference="livox_mount">
+      <sensor name="jetauto/livox_lidar_sensor" type="ray">
+        <pose>0 0 0.05 0 0 0</pose>
+        <always_on>true</always_on><update_rate>10</update_rate><visualize>false</visualize>
+        <xacro:livox_ray/>
+        <plugin name="jetauto_livox" filename="libLivoxPluginGazebo.so">
+          <xacro:livox_ray/>
+          <samples>20000</samples><downsample>10</downsample>
+          <csv_file_name>mid360-real-centr.csv</csv_file_name>
+          <publish_pointcloud_type>2</publish_pointcloud_type>
+          <robot_namespace>jetauto</robot_namespace>
+          <parent_frame_name>base_link</parent_frame_name>
+          <sensor_frame_name>livox/link</sensor_frame_name>
+          <sensor_x>${mount_xyz[0]}</sensor_x><sensor_y>${mount_xyz[1]}</sensor_y><sensor_z>${mount_xyz[2]}</sensor_z>
+          <sensor_roll>${mount_rpy[0]}</sensor_roll><sensor_pitch>${mount_rpy[1]}</sensor_pitch><sensor_yaw>${mount_rpy[2]}</sensor_yaw>
+          <lidar_frame_name>livox/lidar</lidar_frame_name>
+          <topic_lidar_name>livox/lidar</topic_lidar_name>
+          <lidar_x>0</lidar_x><lidar_y>0</lidar_y><lidar_z>0.05</lidar_z>
+          <lidar_roll>0</lidar_roll><lidar_pitch>0</lidar_pitch><lidar_yaw>0</lidar_yaw>
+          <imu_frame_name>livox/imu</imu_frame_name>
+          <imu_x>0</imu_x><imu_y>0</imu_y><imu_z>0</imu_z>
+          <imu_roll>0</imu_roll><imu_pitch>0</imu_pitch><imu_yaw>0</imu_yaw>
+        </plugin>
+      </sensor>
+      <sensor name="jetauto/livox_imu" type="imu">
+        <always_on>true</always_on><update_rate>200</update_rate>
+        <plugin name="jetauto_livox_imu" filename="libImuPluginGazebo.so">
+          <ros><namespace>/jetauto</namespace><remapping>~/out:=livox/imu/data</remapping></ros>
+          <robot_namespace>jetauto</robot_namespace><parent_frame_name>livox</parent_frame_name>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+</robot>

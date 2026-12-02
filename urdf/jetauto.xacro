@@ -1,13 +1,26 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0"?>
 <robot name="jetauto" xmlns:xacro="http://ros.org/wiki/xacro">
-    <xacro:include filename="$(find robotics_class)/urdf/materials.xacro"/>
-    <xacro:include filename="$(find robotics_class)/urdf/inertial_matrix.xacro" />
-
-    <xacro:include filename="$(find robotics_class)/urdf/imu.urdf.xacro"/>
-
-    <xacro:include filename="$(find robotics_class)/urdf/lidar.urdf.xacro"/>
-
-    <!-- <xacro:include filename="$(find robotics_class)/urdf/depth_camera.urdf.xacro"/> -->
-
-    <xacro:include filename="$(find robotics_class)/urdf/jetauto_car.urdf.xacro"/>
+  <xacro:arg name="controllers_file" default="$(find jetauto_simulation)/params/controllers.yaml"/>
+  <xacro:arg name="enable_lidar" default="true"/>
+  <xacro:arg name="enable_livox" default="true"/>
+  <xacro:arg name="enable_realsense" default="true"/>
+  <xacro:arg name="livox_xyz" default="0.025 0 0.28"/>
+  <xacro:arg name="livox_rpy" default="0 0 0"/>
+  <xacro:arg name="realsense_xyz" default="0.15 0 0.20"/>
+  <xacro:arg name="realsense_rpy" default="0 0 0"/>
+  <xacro:include filename="$(find jetauto_simulation)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find jetauto_simulation)/urdf/jetauto_car.urdf.xacro"/>
+  <xacro:include filename="$(find jetauto_simulation)/urdf/ros2_control.xacro"/>
+  <xacro:include filename="$(find jetauto_simulation)/urdf/imu.urdf.xacro"/>
+  <xacro:if value="$(arg enable_lidar)">
+    <xacro:include filename="$(find jetauto_simulation)/urdf/lidar.urdf.xacro"/>
+  </xacro:if>
+  <xacro:if value="$(arg enable_livox)">
+    <xacro:include filename="$(find jetauto_simulation)/urdf/livox_mid360.xacro"/>
+    <xacro:livox_mid360 xyz="$(arg livox_xyz)" rpy="$(arg livox_rpy)"/>
+  </xacro:if>
+  <xacro:if value="$(arg enable_realsense)">
+    <xacro:include filename="$(find jetauto_simulation)/urdf/realsense_d435i.xacro"/>
+    <xacro:realsense_d435i xyz="$(arg realsense_xyz)" rpy="$(arg realsense_rpy)"/>
+  </xacro:if>
 </robot>

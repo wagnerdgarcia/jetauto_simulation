@@ -23,7 +23,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://robotics_class/models/jetauto/lidar_link.stl" />
+          filename="package://jetauto_simulation/models/jetauto/lidar_link.stl" />
       </geometry>
       <material name="black"/>
     </visual>
@@ -33,7 +33,7 @@
         <!--rpy="0 0 0" />-->
       <!--<geometry>-->
         <!--<mesh-->
-          <!--filename="package://robotics_class/models/jetauto/lidar_link.stl" />-->
+          <!--filename="package://jetauto_simulation/models/jetauto/lidar_link.stl" />-->
       <!--</geometry>-->
     <!--</collision>-->
   </link>
@@ -86,7 +86,7 @@
         <ros>
           <remapping>~/out:=/jetauto/lidar/scan</remapping>
         </ros>
-        <frame_name>lidar_link</frame_name>
+        <frame_name>jetauto/lidar_link</frame_name>
         <output_type>sensor_msgs/LaserScan</output_type>
       </plugin>
     </sensor>
