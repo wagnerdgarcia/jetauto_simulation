@@ -20,23 +20,33 @@ atual e produzir erros de arquivo não encontrado.
 ```bash
 mkdir -p ~/Workspace/src
 cd ~/Workspace/src
-git clone https://github.com/wagnerdgarcia/jetauto_simulation.git
+git clone --branch codex/jetauto-ros2-control-sensors \
+  https://github.com/wagnerdgarcia/jetauto_simulation.git
 cd ~/Workspace
 source /opt/ros/humble/setup.bash
 sudo apt update
 sudo apt install python3-colcon-common-extensions python3-vcstool python3-rosdep \
   libprotobuf-dev protobuf-compiler libtbb-dev
-vcs import src < src/jetauto_simulation/dependencies.repos
+vcs import --skip-existing --workers 1 --debug src \
+  < src/jetauto_simulation/dependencies.repos
 # Se ainda não estiver inicializado: sudo rosdep init
 rosdep update
 # protobuf-dev é o nome usado pelo upstream; libprotobuf-dev foi instalado acima.
-rosdep install --from-paths src --ignore-src --rosdistro humble -r -y \
+rosdep install --from-paths src/jetauto_simulation src/laser_gazebo_resources \
+  src/laser_msgs src/laser_uav_simulation --ignore-src --rosdistro humble -y \
   --skip-keys protobuf-dev
-colcon build --symlink-install --parallel-workers 2
+CMAKE_BUILD_PARALLEL_LEVEL=2 colcon build --packages-up-to jetauto_simulation \
+  --symlink-install --parallel-workers 2
 source install/setup.bash
 ```
 
 Os três repositórios públicos estão fixados por commit em `dependencies.repos`.
+Espere o import terminar antes de executar `rosdep`: o aviso de depreciação de
+`pkg_resources` não impede os clones. Se o import for interrompido, execute-o
+novamente e confirme que os três repositórios têm um HEAD válido. Diretórios
+parciais deixados pela interrupção precisam ser inspecionados antes de removê-los.
+O `rosdep` acima examina apenas o JetAuto e suas dependências públicas, evitando
+erros de pacotes não relacionados que estejam no mesmo workspace.
 `laser_gazebo_resources` fornece os plugins e o padrão de varredura Livox;
 `laser_msgs` é sua dependência; `laser_uav_simulation` fornece as malhas dos sensores
 e os exemplos usados como referência. A pilha de voo não é iniciada.
